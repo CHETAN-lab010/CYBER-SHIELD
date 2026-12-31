@@ -5,3 +5,10 @@ report.json
 security-report.html
 security-report.pdf
 report.json
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+security-report.html
+security-report.pdf
+report.json
