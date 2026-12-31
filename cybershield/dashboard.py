@@ -1,8 +1,8 @@
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
-from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich import box
+from .severity import add_severity
 
 console = Console()
 
@@ -17,7 +17,8 @@ def show_banner():
     )
 
 def show_results(result):
-    findings = result.get("findings", [])
+    findings = add_severity(result.get("findings", []))
+
     passed = sum(f.get("status") == "pass" for f in findings)
     warnings = sum(f.get("status") == "warning" for f in findings)
     total = len(findings)
@@ -31,14 +32,25 @@ def show_results(result):
     )
     table.add_column("CHECK", style="white")
     table.add_column("STATUS", justify="center")
+    table.add_column("SEVERITY", justify="center")
     table.add_column("DETAILS")
+
+    colors = {
+        "HIGH": "bold red",
+        "MEDIUM": "yellow",
+        "LOW": "green"
+    }
 
     for finding in findings:
         status = finding.get("status", "unknown")
-        color = "green" if status == "pass" else "yellow"
+        severity = finding["severity"]
+        color = colors.get(severity, "white")
+        status_color = "green" if status == "pass" else "yellow"
+
         table.add_row(
             str(finding.get("name", "Unknown")),
-            f"[{color}]{status.upper()}[/{color}]",
+            f"[{status_color}]{status.upper()}[/{status_color}]",
+            f"[{color}]{severity}[/{color}]",
             str(finding.get("details", ""))
         )
 

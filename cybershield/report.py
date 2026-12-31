@@ -1,21 +1,27 @@
 import html
+from .severity import add_severity
 
 def generate_html(data, output="security-report.html"):
-    findings = data.get("findings", [])
+    findings = add_severity(data.get("findings", []))
+
     total = len(findings)
-    passed = sum(f["status"] == "pass" for f in findings)
-    warnings = sum(f["status"] == "warning" for f in findings)
+    passed = sum(f.get("status") == "pass" for f in findings)
+    warnings = sum(f.get("status") == "warning" for f in findings)
     score = round(passed / total * 100) if total else 0
 
     rows = ""
+
     for f in findings:
-        name = html.escape(str(f["name"]))
-        details = html.escape(str(f["details"]))
-        status = f["status"]
+        name = html.escape(str(f.get("name", "Unknown")))
+        details = html.escape(str(f.get("details", "")))
+        status = html.escape(str(f.get("status", "unknown")).lower())
+        severity = html.escape(str(f.get("severity", "MEDIUM")))
+
         rows += f"""
         <tr>
           <td>{name}</td>
           <td class="{status}">{status.upper()}</td>
+          <td class="severity-{severity.lower()}">{severity}</td>
           <td>{details}</td>
         </tr>
         """
@@ -27,24 +33,26 @@ def generate_html(data, output="security-report.html"):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CYBER-SHIELD Report</title>
+<title>CYBER-SHIELD Security Report</title>
 <style>
-body{{background:#080d0b;color:#eaffef;font-family:Arial;padding:20px}}
-main{{max-width:900px;margin:auto}}
-.card{{background:#101b15;border:1px solid #205b3b;
-border-radius:14px;padding:22px;margin:20px 0}}
-h1,.score{{color:#39ff88}}
-.score{{font-size:55px;font-weight:bold}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:#080d0b;color:#eaffef;font-family:Arial;padding:20px}}
+main{{max-width:1000px;margin:auto}}
+h1{{color:#39ff88}}
+.card{{background:#101b15;border:1px solid #205b3b;border-radius:14px;padding:22px;margin:20px 0}}
+.score{{font-size:55px;font-weight:bold;color:#39ff88}}
 table{{width:100%;border-collapse:collapse}}
 td,th{{padding:12px;border-bottom:1px solid #285039;text-align:left}}
-.pass{{color:#39ff88}}.warning{{color:#ffc857}}
+.pass,.severity-low{{color:#39ff88}}
+.warning,.severity-medium{{color:#ffc857}}
+.severity-high{{color:#ff6565;font-weight:bold}}
 @media(max-width:600px){{body{{padding:8px}}td,th{{padding:7px;font-size:12px}}}}
 </style>
 </head>
 <body>
 <main>
 <h1>🛡 CYBER-SHIELD</h1>
-<p>Website Security Audit Report</p>
+<p>Website Security Assessment</p>
 <div class="card">
 <h2>Target</h2><p>{target}</p>
 <h2>Security score</h2>
@@ -54,7 +62,7 @@ td,th{{padding:12px;border-bottom:1px solid #285039;text-align:left}}
 <div class="card">
 <h2>Security findings</h2>
 <table>
-<tr><th>Check</th><th>Status</th><th>Details</th></tr>
+<tr><th>Check</th><th>Status</th><th>Severity</th><th>Details</th></tr>
 {rows}
 </table>
 </div>

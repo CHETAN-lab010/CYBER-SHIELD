@@ -3,3 +3,5 @@ __pycache__/
 *.py[cod]
 report.json
 security-report.html
+security-report.pdf
+report.json
