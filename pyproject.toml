@@ -7,9 +7,11 @@ name = "cyber-shield-auditor"
 version = "1.0.0"
 description = "Defensive Website Security Auditor"
 requires-python = ">=3.10"
+dependencies = ["rich", "reportlab", "requests"]
 
 [project.scripts]
 cyber-shield = "cybershield.cli:main"
+cyber-shield-menu = "cybershield.menu:run_menu"
 
 [tool.setuptools.packages.find]
 include = ["cybershield*"]
