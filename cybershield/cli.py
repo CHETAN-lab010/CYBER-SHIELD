@@ -2,6 +2,7 @@ import argparse
 import json
 from .auditor import audit
 from .report import generate_html
+from .dashboard import show_banner, show_results
 
 def main():
     parser = argparse.ArgumentParser(
@@ -11,9 +12,7 @@ def main():
     parser.add_argument("--timeout", type=float, default=10)
     parser.add_argument("--json", dest="json_file")
     parser.add_argument(
-        "--html",
-        nargs="?",
-        const="security-report.html",
+        "--html", nargs="?", const="security-report.html",
         dest="html_file"
     )
     args = parser.parse_args()
@@ -21,20 +20,15 @@ def main():
     if not 0 < args.timeout <= 60:
         parser.error("Timeout must be between 0 and 60 seconds")
 
+    show_banner()
     result = audit(args.url, args.timeout)
 
-    print("\n🛡️ CYBER-SHIELD")
-    print("Target:", result.get("target", args.url))
-
     if result.get("status") == "error":
-        print("ERROR:", result.get("error", "Unknown error"))
+        from rich.console import Console
+        Console().print(f"[bold red]ERROR:[/bold red] {result.get('error')}")
         return 1
 
-    for finding in result.get("findings", []):
-        icon = "✓" if finding.get("status") == "pass" else "!"
-        print(f"[{icon}] {finding.get('name')}: {finding.get('details')}")
-
-    print("\nSUMMARY:", result.get("summary", {}))
+    show_results(result)
 
     if args.json_file:
         with open(args.json_file, "w", encoding="utf-8") as file:
