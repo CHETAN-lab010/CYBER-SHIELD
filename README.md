@@ -1,5 +1,7 @@
 # CYBER-SHIELD 🛡️
 
+[![CYBER-SHIELD CI](https://github.com/CHETAN-lab010/CYBER-SHIELD/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/CHETAN-lab010/CYBER-SHIELD/actions/workflows/tests.yml)
+
 ### Premium Defensive Website Security Auditor
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
