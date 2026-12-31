@@ -18,3 +18,22 @@ class TestAuditor(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDNS(unittest.TestCase):
+    def test_dns_resolves_domain(self):
+        from cybershield.dns_check import check_dns
+        result = check_dns("example.com")
+        self.assertEqual(result["domain"], "example.com")
+        self.assertTrue(result["resolved"])
+        self.assertGreater(len(result["ip_addresses"]), 0)
+
+    def test_dns_rejects_url(self):
+        from cybershield.dns_check import check_dns
+        with self.assertRaises(ValueError):
+            check_dns("https://example.com")
+
+    def test_dns_rejects_empty_domain(self):
+        from cybershield.dns_check import check_dns
+        with self.assertRaises(ValueError):
+            check_dns("")

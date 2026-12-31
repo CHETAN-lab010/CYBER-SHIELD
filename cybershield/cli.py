@@ -5,6 +5,9 @@ from .report import generate_html
 from .pdf_report import generate_pdf
 from .dashboard import show_banner, show_results
 from rich.progress import Progress, SpinnerColumn, TextColumn
+from urllib.parse import urlsplit
+from .auditor import normalize_url
+from .dns_check import check_dns
 
 
 def main():
@@ -13,6 +16,7 @@ def main():
     )
     parser.add_argument("url")
     parser.add_argument("--timeout", type=float, default=10)
+    parser.add_argument("--dns", action="store_true", help="Check public DNS resolution")
     parser.add_argument("--json", dest="json_file")
     parser.add_argument("--html", nargs="?", const="security-report.html")
     parser.add_argument("--pdf", nargs="?", const="security-report.pdf")
@@ -36,6 +40,15 @@ def main():
         return 1
 
     show_results(result)
+
+    if args.dns:
+        hostname = urlsplit(normalize_url(args.url)).hostname
+        dns_result = check_dns(hostname)
+        result["dns"] = dns_result
+
+        from rich.console import Console
+        Console().print()\n        Console().print("[bold cyan]DNS Analysis[/bold cyan]")
+        Console().print(dns_result)
 
     if args.json_file:
         with open(args.json_file, "w", encoding="utf-8") as file:
