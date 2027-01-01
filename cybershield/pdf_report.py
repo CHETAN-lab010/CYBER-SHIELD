@@ -53,6 +53,48 @@ def generate_pdf(data, output="security-report.pdf"):
         Paragraph("Security Findings", styles["Heading2"])
     ]
 
+    dns_security = data.get("dns_security", {})
+    dns_score = dns_security.get("score")
+
+    if dns_score is not None:
+        story.extend([
+            Spacer(1, 18),
+            Paragraph("DNS Security Intelligence", styles["Heading2"]),
+            Paragraph(
+                f"<b>DNS Security Score: {dns_score}/100</b>",
+                styles["Heading1"]
+            ),
+            Paragraph(
+                f"<b>DNS Security Grade:</b> {escape(str(dns_security.get('grade', 'N/A')))}",
+                styles["BodyText"]
+            )
+        ])
+
+        dns_rows = [["CHECK", "SEVERITY", "DETAILS"]]
+        for item in dns_security.get("findings", []):
+            dns_rows.append([
+                escape(str(item.get("check", "Unknown"))),
+                escape(str(item.get("severity", "INFO"))),
+                Paragraph(
+                    escape(str(item.get("message", ""))),
+                    styles["BodyText"]
+                )
+            ])
+
+        dns_table = Table(
+            dns_rows,
+            colWidths=[35*mm, 30*mm, 102*mm],
+            repeatRows=1
+        )
+        dns_table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#153d29")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("PADDING", (0, 0), (-1, -1), 7)
+        ]))
+        story.extend([dns_table, Spacer(1, 18)])
+
     table_data = [["CHECK", "STATUS", "SEVERITY", "DETAILS"]]
 
     for finding in findings:

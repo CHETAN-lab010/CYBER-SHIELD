@@ -8,6 +8,7 @@ from rich.progress import Progress, SpinnerColumn, TextColumn
 from urllib.parse import urlsplit
 from .auditor import normalize_url
 from .dns_check import check_dns
+from .dns_security import analyze_dns_security
 
 
 def main():
@@ -44,11 +45,21 @@ def main():
     if args.dns:
         hostname = urlsplit(normalize_url(args.url)).hostname
         dns_result = check_dns(hostname)
+        dns_security = analyze_dns_security(dns_result)
+
         result["dns"] = dns_result
+        result["dns_security"] = dns_security
 
         from rich.console import Console
-        Console().print()\n        Console().print("[bold cyan]DNS Analysis[/bold cyan]")
-        Console().print(dns_result)
+        console = Console()
+        console.print()
+        console.print("[bold cyan]DNS Analysis[/bold cyan]")
+        console.print(dns_result)
+        console.print()
+        console.print("[bold cyan]DNS Security Score[/bold cyan]")
+        console.print(f"Score: {dns_security['score']}/100")
+        console.print(f"Grade: {dns_security['grade']}")
+        console.print(dns_security["findings"])
 
     if args.json_file:
         with open(args.json_file, "w", encoding="utf-8") as file:
