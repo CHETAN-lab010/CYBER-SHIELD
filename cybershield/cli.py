@@ -40,8 +40,6 @@ def main():
         Console().print(f"[bold red]ERROR: {result.get('error')}[/bold red]")
         return 1
 
-    show_results(result)
-
     if args.dns:
         hostname = urlsplit(normalize_url(args.url)).hostname
         dns_result = check_dns(hostname)
@@ -50,16 +48,8 @@ def main():
         result["dns"] = dns_result
         result["dns_security"] = dns_security
 
-        from rich.console import Console
-        console = Console()
-        console.print()
-        console.print("[bold cyan]DNS Analysis[/bold cyan]")
-        console.print(dns_result)
-        console.print()
-        console.print("[bold cyan]DNS Security Score[/bold cyan]")
-        console.print(f"Score: {dns_security['score']}/100")
-        console.print(f"Grade: {dns_security['grade']}")
-        console.print(dns_security["findings"])
+
+    show_results(result)
 
     if args.json_file:
         with open(args.json_file, "w", encoding="utf-8") as file:
