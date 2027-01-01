@@ -10,6 +10,8 @@ from .auditor import normalize_url
 from .dns_check import check_dns
 from .dns_security import analyze_dns_security
 from .recommendations import generate_dns_recommendations
+from .history import save_result
+from .config import validate_timeout
 
 
 def main():
@@ -19,13 +21,16 @@ def main():
     parser.add_argument("url")
     parser.add_argument("--timeout", type=float, default=10)
     parser.add_argument("--dns", action="store_true", help="Check public DNS resolution")
+    parser.add_argument("--history", action="store_true", help="Save this audit locally")
     parser.add_argument("--json", dest="json_file")
     parser.add_argument("--html", nargs="?", const="security-report.html")
     parser.add_argument("--pdf", nargs="?", const="security-report.pdf")
     args = parser.parse_args()
 
-    if not 0 < args.timeout <= 60:
-        parser.error("Timeout must be between 0 and 60 seconds")
+    try:
+        args.timeout = validate_timeout(args.timeout)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     show_banner()
 
@@ -64,6 +69,9 @@ def main():
 
     if args.pdf:
         print("PDF saved:", generate_pdf(result, args.pdf))
+
+    if args.history:
+        print("History saved:", save_result(result))
 
     return 0
 

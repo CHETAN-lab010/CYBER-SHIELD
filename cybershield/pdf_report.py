@@ -95,6 +95,41 @@ def generate_pdf(data, output="security-report.pdf"):
         ]))
         story.extend([dns_table, Spacer(1, 18)])
 
+
+    tls = data.get("tls_certificate") or {}
+    if tls:
+        story.extend([
+            Spacer(1, 18),
+            Paragraph("TLS Certificate Intelligence", styles["Heading2"]),
+        ])
+        tls_rows = [["FIELD", "VALUE"]]
+        for key, label in (
+            ("hostname", "Hostname"),
+            ("tls_version", "TLS Version"),
+            ("issuer", "Issuer"),
+            ("subject", "Subject"),
+            ("not_before", "Valid From"),
+            ("not_after", "Valid Until"),
+            ("days_until_expiry", "Days Until Expiry"),
+            ("status", "Certificate Status"),
+        ):
+            value = tls.get(key, "N/A")
+            if isinstance(value, dict):
+                value = ", ".join(f"{k}: {v}" for k, v in value.items())
+            tls_rows.append([
+                escape(label),
+                Paragraph(escape(str(value)), styles["BodyText"])
+            ])
+        tls_table = Table(tls_rows, colWidths=[40*mm, 120*mm], repeatRows=1)
+        tls_table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#153d29")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("PADDING", (0, 0), (-1, -1), 7),
+        ]))
+        story.extend([tls_table, Spacer(1, 18)])
+
     table_data = [["CHECK", "STATUS", "SEVERITY", "DETAILS"]]
 
     for finding in findings:

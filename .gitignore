@@ -1,14 +1,18 @@
-*.egg-info/
 __pycache__/
 *.py[cod]
+*.egg-info/
 report.json
 security-report.html
 security-report.pdf
-report.json
+backups/
+.cyber-shield/
+.venv/
 
-__pycache__/
-*.py[cod]
+# Build artifacts
+build/
+dist/
 *.egg-info/
-security-report.html
-security-report.pdf
-report.json
+
+# Local test output
+v5-test.json
+v5-final-test.json

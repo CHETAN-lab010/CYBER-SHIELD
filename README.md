@@ -5,7 +5,7 @@
 ### Premium Defensive Website Security Auditor
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Version](https://img.shields.io/badge/Version-2.0.0-green)
+![Version](https://img.shields.io/badge/Version-5.0.0-green)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 ## Features

@@ -4,6 +4,7 @@ import urllib.request
 import urllib.error
 from urllib.parse import urlparse
 from datetime import datetime, timezone
+from .tls_intelligence import inspect_certificate
 
 HEADERS = {
     "strict-transport-security": "HSTS",
@@ -83,21 +84,21 @@ def audit(url, timeout=10):
             "details": "Missing: " + ", ".join(missing) if missing else "Common flags present"
         })
 
+    tls_info = None
     tls = {"status": "warning", "message": "TLS check unavailable"}
     host = urlparse(final_url).hostname
+
     if host and https:
         try:
-            context = ssl.create_default_context()
-            with socket.create_connection((host, 443), timeout=timeout) as sock:
-                with context.wrap_socket(sock, server_hostname=host) as secure:
-                    cert = secure.getpeercert()
-                    expiry = ssl.cert_time_to_seconds(cert["notAfter"])
-                    days = int((expiry - datetime.now(timezone.utc).timestamp()) / 86400)
-                    tls = {
-                        "status": "pass" if days >= 0 else "warning",
-                        "message": f"{secure.version()}, {days} days until certificate expiry"
-                    }
-        except (OSError, ssl.SSLError, KeyError, ValueError) as exc:
+            tls_info = inspect_certificate(host, timeout=min(float(timeout), 15.0))
+            tls = {
+                "status": "pass" if tls_info["status"] == "valid" else "warning",
+                "message": (
+                    f'{tls_info["tls_version"]}, '
+                    f'{tls_info["days_until_expiry"]} days until certificate expiry'
+                )
+            }
+        except (OSError, ssl.SSLError, KeyError, ValueError, TimeoutError) as exc:
             tls = {"status": "warning", "message": type(exc).__name__}
 
     findings.append({
@@ -108,12 +109,13 @@ def audit(url, timeout=10):
 
     return {
         "tool": "CYBER-SHIELD",
-        "version": "1.0.0",
+        "version": "5.0.0",
         "target": url,
         "final_url": final_url,
         "http_status": status_code,
         "status": "complete",
         "findings": findings,
+        "tls_certificate": tls_info,
         "summary": {
             "passed": sum(f["status"] == "pass" for f in findings),
             "warnings": sum(f["status"] == "warning" for f in findings),

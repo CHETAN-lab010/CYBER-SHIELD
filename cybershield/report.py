@@ -26,6 +26,33 @@ def generate_html(data, output="security-report.html"):
         </tr>
         """
 
+
+    tls = data.get("tls_certificate") or {}
+    tls_section = ""
+    if tls:
+        tls_rows = ""
+        for key, label in (
+            ("hostname", "Hostname"),
+            ("tls_version", "TLS Version"),
+            ("issuer", "Issuer"),
+            ("subject", "Subject"),
+            ("not_before", "Valid From"),
+            ("not_after", "Valid Until"),
+            ("days_until_expiry", "Days Until Expiry"),
+            ("status", "Certificate Status"),
+        ):
+            value = tls.get(key, "N/A")
+            if isinstance(value, dict):
+                value = ", ".join(f"{k}: {v}" for k, v in value.items())
+            tls_rows += (
+                f"<tr><td>{html.escape(label)}</td>"
+                f"<td>{html.escape(str(value))}</td></tr>"
+            )
+        tls_section = (
+            '<div class="card"><h2>TLS Certificate Intelligence</h2>'
+            f'<table>{tls_rows}</table></div>'
+        )
+
     target = html.escape(str(data.get("target", "Unknown")))
 
     page = f"""<!DOCTYPE html>
@@ -59,6 +86,7 @@ td,th{{padding:12px;border-bottom:1px solid #285039;text-align:left}}
 <div class="score">{score}%</div>
 <p>Passed: {passed} | Warnings: {warnings} | Total: {total}</p>
 </div>
+{tls_section}
 <div class="card">
 <h2>Security findings</h2>
 <table>
