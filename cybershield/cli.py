@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from .auditor import normalize_url
 from .dns_check import check_dns
 from .dns_security import analyze_dns_security
+from .recommendations import generate_dns_recommendations
 
 
 def main():
@@ -44,9 +45,11 @@ def main():
         hostname = urlsplit(normalize_url(args.url)).hostname
         dns_result = check_dns(hostname)
         dns_security = analyze_dns_security(dns_result)
+        recommendations = generate_dns_recommendations(dns_security)
 
         result["dns"] = dns_result
         result["dns_security"] = dns_security
+        result["dns_recommendations"] = recommendations
 
 
     show_results(result)

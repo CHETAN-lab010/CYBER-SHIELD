@@ -128,6 +128,46 @@ def show_results(result):
         if dns_table.row_count:
             console.print(dns_table)
 
+        recommendations = result.get("dns_recommendations", [])
+
+        rec_table = Table(
+            title="DNS SECURITY RECOMMENDATIONS",
+            box=box.ROUNDED,
+            border_style="bright_magenta",
+            header_style="bold magenta"
+        )
+
+        rec_table.add_column("CHECK")
+        rec_table.add_column("PRIORITY", justify="center")
+        rec_table.add_column("RECOMMENDED ACTION")
+
+        priority_colors = {
+            "MEDIUM": "yellow",
+            "LOW": "green",
+            "INFO": "cyan"
+        }
+
+        for item in recommendations:
+            priority = item.get("priority", "INFO")
+            color = priority_colors.get(priority, "white")
+
+            rec_table.add_row(
+                str(item.get("check", "Unknown")),
+                f"[{color}]{priority}[/{color}]",
+                str(item.get("recommendation", ""))
+            )
+
+        if recommendations:
+            console.print(rec_table)
+        else:
+            console.print(
+                Panel(
+                    "[green]No DNS recommendations generated.[/green]",
+                    title="DNS SECURITY RECOMMENDATIONS",
+                    border_style="green"
+                )
+            )
+
     console.print(
         "[dim]Passive assessment only. Findings require manual review.[/dim]"
     )
