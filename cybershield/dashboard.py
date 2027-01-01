@@ -10,7 +10,7 @@ console = Console()
 def show_banner():
     console.print(
         Panel.fit(
-            "[bold green]🛡 CYBER-SHIELD v3.3[/bold green]\n"
+            "[bold green]🛡 CYBER-SHIELD v3.4[/bold green]\n"
             "[white]Professional Security Dashboard[/white]\n"
             "[dim]Passive Website & DNS Security Assessment[/dim]",
             border_style="bright_green"
